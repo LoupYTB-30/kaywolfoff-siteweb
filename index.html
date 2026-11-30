@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Support NoxStudio — Tickets</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -13,16 +15,17 @@ h1{text-align:center;font-size:22px;margin-bottom:8px;color:#fff}
 .tab{padding:8px 16px;font-size:14px;cursor:pointer;border:none;background:none;color:#8b949e;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tab.active{color:#58a6ff;border-bottom-color:#58a6ff}
 .tab:hover:not(.active){color:#e6edf3}
-.badge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:11px;background:#da3633;color:#fff;margin-left:5px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;font-size:11px;background:#da3633;color:#fff;margin-left:5px}
 input,select,textarea{font-family:Arial,sans-serif;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 12px;width:100%;font-size:14px;margin-bottom:10px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#58a6ff}
-textarea{resize:vertical;min-height:80px}
+textarea{resize:vertical;min-height:90px}
 label{font-size:13px;color:#8b949e;display:block;margin-bottom:4px}
 .hint{font-size:12px;color:#8b949e;margin-top:-6px;margin-bottom:10px;line-height:1.5}
 .btn{padding:9px 18px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid #30363d;background:#21262d;color:#e6edf3}
 .btn:hover{background:#30363d}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.primary{background:#238636;border-color:#2ea043;color:#fff}
-.btn.primary:hover{background:#2ea043}
+.btn.primary:hover:not(:disabled){background:#2ea043}
 .btn.sm{padding:5px 12px;font-size:12px}
 .btn.danger{border-color:#da3633;color:#f85149;background:none}
 .btn.danger:hover{background:#3d1c1c}
@@ -31,8 +34,8 @@ label{font-size:13px;color:#8b949e;display:block;margin-bottom:4px}
 .ticket:hover,.ticket.selected{border-color:#58a6ff}
 .ticket-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .ticket-id{font-size:11px;color:#8b949e;font-family:monospace}
-.ticket-title{font-size:14px;font-weight:600;margin-bottom:4px}
-.ticket-meta{font-size:12px;color:#8b949e}
+.ticket-title{font-size:14px;font-weight:600;margin-bottom:4px;word-break:break-word}
+.ticket-meta{font-size:12px;color:#8b949e;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
 .open{background:#0d419d;color:#58a6ff}
 .in_progress{background:#5a3e1b;color:#d29922}
@@ -40,631 +43,403 @@ label{font-size:13px;color:#8b949e;display:block;margin-bottom:4px}
 .prio-high{background:#490202;color:#f85149}
 .prio-med{background:#5a3e1b;color:#d29922}
 .prio-low{background:#21262d;color:#8b949e}
-.assigned{background:#2d1b69;color:#a78bfa;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.assigned{background:#2d1b69;color:#a78bfa;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600}
+.web-only{background:#21262d;color:#8b949e;border-radius:4px;padding:2px 8px;font-size:11px}
 .layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .detail{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px}
-.detail-title{font-size:16px;font-weight:600;margin-bottom:8px}
-.detail-body{font-size:14px;color:#8b949e;line-height:1.6;margin:12px 0;white-space:pre-wrap}
+.detail-title{font-size:16px;font-weight:600;margin-bottom:8px;word-break:break-word}
+.detail-body{font-size:14px;color:#8b949e;line-height:1.6;margin:12px 0;white-space:pre-wrap;word-break:break-word}
 .section-title{font-size:12px;color:#8b949e;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
 .filters{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .filter-btn{padding:4px 12px;border:1px solid #30363d;border-radius:20px;font-size:12px;cursor:pointer;background:#161b22;color:#8b949e}
 .filter-btn.active{background:#0d2d6b;border-color:#58a6ff;color:#58a6ff}
 .empty{text-align:center;padding:30px;color:#8b949e;font-size:14px}
-.notif{border-radius:6px;padding:10px 14px;font-size:13px;display:none;margin-bottom:12px}
-.notif.show{display:block}
-.notif.success{background:#0f2d1a;border:1px solid #238636;color:#3fb950}
-.error{color:#f85149;font-size:13px;display:none;margin-top:4px}
-.loading{text-align:center;padding:20px;color:#8b949e;font-size:13px}
-.admin-bar{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:8px 12px;display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px}
+.error{color:#f85149;font-size:13px;min-height:18px;margin-top:6px}
+.admin-bar{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:8px 12px;display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;flex-wrap:wrap}
 .admin-badge{background:#5a3e1b;color:#d29922;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600}
 .reply-box{background:#0d2d6b22;border:1px solid #1f3a6e;border-radius:8px;padding:12px;margin-top:12px}
-.reply-box .reply-label{font-size:11px;color:#58a6ff;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
-.reply-box .reply-text{font-size:14px;color:#e6edf3;line-height:1.6;white-space:pre-wrap}
-.reply-input-box{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;margin-top:12px}
-.reply-input-box label{font-size:12px;color:#58a6ff;font-weight:600;margin-bottom:6px}
-.search-box{display:flex;gap:8px;margin-bottom:16px;max-width:400px}
+.reply-label{font-size:11px;color:#58a6ff;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.reply-text{font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.reply-input-box{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:12px;margin-top:12px}
+.search-box{display:flex;gap:8px;margin-bottom:16px;max-width:420px}
 .search-box input{margin:0}
 .guide-box{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px;margin-bottom:16px;font-size:13px;line-height:1.8;color:#8b949e}
 .guide-box strong{color:#e6edf3}
+.radio-row{display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+.radio-row label{display:flex;align-items:center;gap:6px;color:#e6edf3;font-size:14px;margin:0;cursor:pointer}
+.radio-row input{width:auto;margin:0}
+.check{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:#e6edf3}
+.check input{width:auto;margin:0}
+.check.off{color:#6e7681}
+.notice{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:8px 12px;font-size:12px;color:#8b949e;margin-top:10px;line-height:1.5}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-family:monospace;font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid #30363d;background:#161b22;color:#58a6ff;cursor:pointer}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:8px;font-size:14px;background:#0f2d1a;border:1px solid #238636;color:#3fb950;display:none;z-index:1000;max-width:90vw}
+.toast.err{background:#3d1c1c;border-color:#da3633;color:#f85149}
+.toast.show{display:block}
 .lang-btn{position:fixed;top:16px;right:16px;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #30363d;background:#161b22;color:#e6edf3;z-index:999}
-.lang-btn:hover{background:#21262d}
-@media(max-width:600px){.layout{grid-template-columns:1fr}}
-.log-entry{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px 14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px}
-.log-icon{font-size:18px;flex-shrink:0;margin-top:2px}
-.log-content{flex:1}
-.log-action{font-size:13px;font-weight:600;color:#e6edf3;margin-bottom:2px}
-.log-meta{font-size:11px;color:#8b949e}
-.log-detail{font-size:12px;color:#8b949e;margin-top:4px;font-style:italic}
+@media(max-width:700px){.layout{grid-template-columns:1fr}}
+/* === Couleurs alignées sur le site (#02133e) === */
+body{background:#02133e}
+input,select,textarea,.ticket,.filter-btn,.admin-bar,.detail,.guide-box,.notice,.chip,.lang-btn{background:#0a1c4d;border-color:#1e3a78}
+.tabs{border-bottom-color:#1e3a78}
+.btn{background:#12275e;border-color:#1e3a78}
+.btn:not(.primary):not(.danger):hover{background:#1e3a78}
+.reply-input-box{background:#02133e;border-color:#1e3a78}
+.web-only,.prio-low{background:#12275e}
 </style>
 </head>
 <body>
-<button class="lang-btn" id="lang-toggle" onclick="toggleLang()">🇬🇧 English</button>
+<button class="lang-btn" id="lang-toggle" type="button">🇬🇧 English</button>
 <h1>🎫 Support NoxStudio</h1>
 <p class="subtitle" data-i18n="subtitle"></p>
 
 <div class="tabs">
-  <button class="tab active" onclick="switchTab('tickets')"><span data-i18n="tab_tickets"></span> <span class="badge" id="open-count">0</span></button>
-  <button class="tab" onclick="switchTab('new')" data-i18n="tab_new"></button>
-  <button class="tab" onclick="switchTab('suivre')" data-i18n="tab_follow"></button>
-  <button class="tab" onclick="switchTab('admin')" data-i18n="tab_admin"></button>
+  <button class="tab active" data-tab="new" data-i18n="tab_new"></button>
+  <button class="tab" data-tab="track" data-i18n="tab_track"></button>
+  <button class="tab" data-tab="admin"><span data-i18n="tab_admin"></span><span class="badge" id="open-count" style="display:none">0</span></button>
 </div>
 
-<div id="tab-tickets">
-  <div class="notif success" id="notif-created"></div>
-  <div class="filters">
-    <button class="filter-btn active" onclick="setFilter('all',this)" data-i18n="f_all"></button>
-    <button class="filter-btn" onclick="setFilter('open',this)" data-i18n="f_open"></button>
-    <button class="filter-btn" onclick="setFilter('in_progress',this)" data-i18n="f_progress"></button>
-    <button class="filter-btn" onclick="setFilter('closed',this)" data-i18n="f_closed"></button>
-  </div>
-  <div class="layout">
-    <div>
-      <div class="section-title" data-i18n="list"></div>
-      <div class="ticket-list" id="ticket-list"><div class="loading" data-i18n="loading"></div></div>
+<!-- ========== NOUVEAU TICKET ========== -->
+<div id="tab-new">
+  <div style="max-width:520px">
+    <label data-i18n="f_inserver"></label>
+    <div class="radio-row">
+      <label><input type="radio" name="inserver" value="yes" checked> <span data-i18n="yes"></span></label>
+      <label><input type="radio" name="inserver" value="no"> <span data-i18n="no"></span></label>
     </div>
-    <div>
-      <div class="section-title" data-i18n="detail"></div>
-      <div id="ticket-detail"><div class="empty" data-i18n="select_ticket"></div></div>
+    <div class="hint" id="inserver-hint"></div>
+
+    <label data-i18n="f_tag"></label>
+    <input type="text" id="t-discord" maxlength="40" autocomplete="off" data-i18n-ph="ph_tag">
+
+    <div id="id-block">
+      <div class="guide-box" data-i18n-html="guide"></div>
+      <label data-i18n="f_id"></label>
+      <input type="text" id="t-discordid" inputmode="numeric" maxlength="20" autocomplete="off" data-i18n-ph="ph_id">
     </div>
+
+    <label data-i18n="f_cat"></label>
+    <select id="t-cat"></select>
+    <label data-i18n="f_subject"></label>
+    <input type="text" id="t-subject" maxlength="100" data-i18n-ph="ph_subject">
+    <label data-i18n="f_prio"></label>
+    <select id="t-prio"></select>
+    <label data-i18n="f_msg"></label>
+    <textarea id="t-msg" maxlength="1500" data-i18n-ph="ph_msg"></textarea>
+
+    <input class="hp" type="text" id="t-website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn primary" id="btn-create" type="button" data-i18n="send"></button>
+    <div class="error" id="form-error"></div>
   </div>
 </div>
 
-<div id="tab-new" style="display:none">
-  <div style="max-width:500px">
-    <div class="guide-box" data-i18n="guide"></div>
-    <label data-i18n="lbl_tag"></label>
-    <input type="text" id="t-discord" data-i18n-ph="ph_tag">
-    <label data-i18n="lbl_id"></label>
-    <input type="text" id="t-discordid" data-i18n-ph="ph_id">
-    <div class="hint" data-i18n="hint_id"></div>
-    <label data-i18n="lbl_cat"></label>
-    <select id="t-cat">
-      <option value="Support général" data-i18n="cat1"></option>
-      <option value="Bug / Problème" data-i18n="cat2"></option>
-      <option value="Demande de partenariat" data-i18n="cat3"></option>
-      <option value="Sanction / Appel" data-i18n="cat4"></option>
-      <option value="Autre" data-i18n="cat5"></option>
-    </select>
-    <label data-i18n="lbl_subject"></label>
-    <input type="text" id="t-subject" maxlength="150" data-i18n-ph="ph_subject">
-    <label data-i18n="lbl_prio"></label>
-    <select id="t-prio">
-      <option value="Faible" data-i18n="prio_low"></option>
-      <option value="Moyenne" data-i18n="prio_med" selected></option>
-      <option value="Haute" data-i18n="prio_high"></option>
-    </select>
-    <label data-i18n="lbl_msg"></label>
-    <textarea id="t-msg" maxlength="1000" data-i18n-ph="ph_msg"></textarea>
-    <button class="btn primary" onclick="createTicket()" data-i18n="send"></button>
-    <div class="error" id="form-error" data-i18n="form_error"></div>
-  </div>
-</div>
-
-<div id="tab-suivre" style="display:none">
-  <div style="max-width:500px">
-    <p style="font-size:14px;color:#8b949e;margin-bottom:14px" data-i18n="follow_hint"></p>
+<!-- ========== SUIVI ========== -->
+<div id="tab-track" style="display:none">
+  <div style="max-width:520px">
+    <p style="font-size:14px;color:#8b949e;margin-bottom:14px" data-i18n="track_hint"></p>
+    <div class="chips" id="my-tickets"></div>
     <div class="search-box">
-      <input type="text" id="search-id" data-i18n-ph="ph_search">
-      <button class="btn primary" onclick="searchTicket()" data-i18n="search_btn"></button>
+      <input type="text" id="search-id" maxlength="20" data-i18n-ph="ph_search">
+      <button class="btn primary" id="btn-search" type="button" data-i18n="search"></button>
     </div>
     <div id="search-result"></div>
   </div>
 </div>
 
+<!-- ========== ADMIN ========== -->
 <div id="tab-admin" style="display:none">
-  <div id="admin-login" style="max-width:300px">
-    <label data-i18n="lbl_staff"></label>
-    <input type="text" id="admin-name" data-i18n-ph="ph_staff">
-    <label data-i18n="lbl_pwd"></label>
-    <input type="password" id="admin-pwd" data-i18n-ph="ph_pwd">
-    <button class="btn primary" onclick="checkAdmin()" data-i18n="login"></button>
-    <div class="error" id="pwd-error" data-i18n="pwd_error"></div>
+  <div id="admin-login" style="max-width:320px">
+    <label data-i18n="a_name"></label>
+    <input type="text" id="admin-name" maxlength="40" autocomplete="username">
+    <label data-i18n="a_pwd"></label>
+    <input type="password" id="admin-pwd" maxlength="200" autocomplete="current-password">
+    <button class="btn primary" id="btn-login" type="button" data-i18n="login"></button>
+    <div class="error" id="pwd-error"></div>
   </div>
   <div id="admin-panel" style="display:none">
     <div class="admin-bar">
-      <span>🛡️</span>
-      <span data-i18n="admin_on"></span>
+      <span>🛡️</span><span data-i18n="a_mode"></span>
       <span id="admin-name-display" style="color:#a78bfa;font-weight:600"></span>
-      <span class="admin-badge" data-i18n="staff_badge"></span>
-      <button class="btn sm danger" style="margin-left:auto" onclick="logoutAdmin()" data-i18n="logout"></button>
+      <span class="admin-badge">STAFF</span>
+      <button class="btn sm danger" style="margin-left:auto" id="btn-logout" type="button" data-i18n="logout"></button>
     </div>
-    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
-      <button class="btn sm" onclick="switchAdminTab('tickets')" id="atab-tickets" style="background:#238636;border-color:#2ea043;color:#fff" data-i18n="atab_tickets"></button>
-      <button class="btn sm" onclick="switchAdminTab('logs')" id="atab-logs" data-i18n="atab_logs"></button>
-    </div>
-
-    <div id="admin-tickets-section">
-      <div class="filters">
-        <button class="filter-btn active" onclick="setAdminFilter('all',this)" data-i18n="f_all"></button>
-        <button class="filter-btn" onclick="setAdminFilter('open',this)" data-i18n="f_open"></button>
-        <button class="filter-btn" onclick="setAdminFilter('in_progress',this)" data-i18n="f_progress"></button>
-        <button class="filter-btn" onclick="setAdminFilter('closed',this)" data-i18n="f_closed"></button>
+    <div class="filters" id="admin-filters"></div>
+    <input type="text" id="admin-search" data-i18n-ph="ph_adm_search" style="max-width:320px">
+    <div class="layout">
+      <div>
+        <div class="section-title" data-i18n="list"></div>
+        <div class="ticket-list" id="admin-ticket-list"></div>
       </div>
-      <div class="layout">
-        <div>
-          <div class="section-title" data-i18n="list"></div>
-          <div class="ticket-list" id="admin-ticket-list"></div>
-        </div>
-        <div>
-          <div class="section-title" data-i18n="manage"></div>
-          <div id="admin-ticket-detail"><div class="empty" data-i18n="select_ticket"></div></div>
-        </div>
+      <div>
+        <div class="section-title" data-i18n="manage"></div>
+        <div id="admin-ticket-detail"></div>
       </div>
-    </div>
-
-    <div id="admin-logs-section" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <div class="section-title" data-i18n="history"></div>
-        <button class="btn sm" onclick="loadLogs()" data-i18n="refresh"></button>
-      </div>
-      <div id="logs-list"><div class="loading" data-i18n="loading"></div></div>
     </div>
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-// ====== CONFIG ======
-const WH="https://discord.com/api/webhooks/1563484240383844382/bGXsTzXNP44xK7Y_DXAUDnwRD_X0eWubJ5aX8JTB01Ay0NX_Rg-otifUl-d-J0MgRkyN";
-const WH_REPLY="https://discord.com/api/webhooks/1563484503362768982/ApXkoirFgDSedJoP5UjQEaAKR0_xiFQQOdYo4mNC0d65WtEl0Glo6RNjIkhPGOmp8moZ";
-const GS="https://script.google.com/macros/s/AKfycby7si2WWbfdtNXyCHz8w8BlYaYO0pnIMKkEWYkt0U_PfWgv2y4oJrKBV0wSkESsaPEo/exec";
-const ADMIN_PASSWORD="NoxStudio";
+/* ================= CONFIG ================= */
+const CFG={
+  API:"AKfycbz4EnmtOn7ZURJlmTvIKHh8zqrbSFnCprjyfPrBuRhuEmQrqvv_92177_vqy-JbIIMq"
+};
 
-let tickets=[],filter="all",adminFilter="all",selectedId=null,adminSelectedId=null,isAdmin=false,adminPseudo="";
-let lang="fr";
-try{ if(localStorage.getItem("lang")==="en") lang="en"; }catch(e){}
+/* ================= UTILS ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS=["Support général","Bug / Problème","Demande de partenariat","Sanction / Appel","Autre"];
+const PRIOS=["Faible","Moyenne","Haute"];
+const STATUSES=["open","in_progress","closed"];
+let lang=(navigator.language||"fr").startsWith("fr")?"fr":"en";
+let token=null,adminName="",tickets=[],adminFilter="all",adminQuery="",selectedId=null;
 
-// ====== TRADUCTIONS ======
-const TR={
-fr:{
-  subtitle:"Système de tickets — envoie ta demande, on te répond sur Discord",
-  tab_tickets:"Tickets",tab_new:"+ Nouveau ticket",tab_follow:"🔍 Suivre mon ticket",tab_admin:"🔒 Admin",
-  f_all:"Tous",f_open:"Ouverts",f_progress:"En cours",f_closed:"Fermés",
-  list:"Liste",detail:"Détail",manage:"Gestion",history:"Historique des actions",refresh:"🔄 Actualiser",
-  select_ticket:"Sélectionne un ticket",loading:"⏳ Chargement...",no_ticket:"Aucun ticket.",
-  guide:"📋 <strong>Comment trouver ton ID Discord ?</strong><br>1. Dans Discord → <strong>Paramètres → Avancé → Active le Mode développeur</strong><br>2. Clic droit sur ton avatar → <strong>Copier l'identifiant</strong><br>L'ID ressemble à : <strong>123456789012345678</strong>",
-  lbl_tag:"Tag Discord (pseudo)",ph_tag:"ex: NoxStudio",lbl_id:"ID Discord",ph_id:"ex: 123456789012345678",
-  hint_id:"⚠️ Requis pour recevoir une vraie notification Discord",
-  lbl_cat:"Catégorie",cat1:"Support général",cat2:"Bug / Problème",cat3:"Demande de partenariat",cat4:"Sanction / Appel",cat5:"Autre",
-  lbl_subject:"Sujet",ph_subject:"Résume ton problème",lbl_prio:"Priorité",prio_low:"Faible",prio_med:"Moyenne",prio_high:"Haute",
-  lbl_msg:"Description",ph_msg:"Explique en détail...",send:"📨 Envoyer le ticket",form_error:"Remplis tous les champs.",
-  follow_hint:"Entre ton ID de ticket pour voir son statut et la réponse de l'équipe.",ph_search:"Ex: TKT-123456",
-  search_btn:"Rechercher",not_found:"❌ Ticket introuvable.",
-  lbl_staff:"Ton pseudo (staff)",ph_staff:"ex: NoxStudio",lbl_pwd:"Mot de passe admin",ph_pwd:"Mot de passe...",
-  login:"🔓 Connexion",pwd_error:"Mot de passe incorrect ou pseudo manquant.",
-  admin_on:"Mode admin activé —",staff_badge:"STAFF",logout:"Déconnexion",
-  atab_tickets:"🎫 Tickets",atab_logs:"📋 Logs",
-  lbl_assignee:"👤 Assigné à",ph_assignee:"Pseudo du staff qui prend en charge",lbl_status:"🔄 Statut",
-  opt_open:"🔵 Ouvert",opt_progress:"🟡 En cours",opt_closed:"🟢 Fermé",
-  lbl_reply:"✏️ Réponse",ph_reply:"Écris ta réponse ici...",save:"💾 Enregistrer + Notifier",del:"🗑 Supprimer",
-  confirm_delete_btn:"⚠️ Confirmer la suppression",
-  status_open:"Ouvert",status_in_progress:"En cours",status_closed:"Fermé",
-  waiting:"En attente de réponse de l'équipe...",reply_current:"💬 Réponse actuelle",reply_team:"💬 Réponse de l'équipe",
-  no_log:"Aucun log pour l'instant.",log_error:"Erreur de chargement.",
-  log_reply:"Réponse ajoutée",log_update:"Statut modifié",log_assign:"Ticket assigné",log_delete:"Ticket supprimé",log_add:"Ticket créé",
-  created:"✅ Ticket créé ! Ton ID : <strong>{id}</strong> — note-le pour suivre ta demande dans l'onglet 🔍",
-  btn_lang:"🇬🇧 English"
-},
-en:{
-  subtitle:"Ticket system — send your request, we reply on Discord",
-  tab_tickets:"Tickets",tab_new:"+ New ticket",tab_follow:"🔍 Track my ticket",tab_admin:"🔒 Admin",
-  f_all:"All",f_open:"Open",f_progress:"In progress",f_closed:"Closed",
-  list:"List",detail:"Details",manage:"Management",history:"Action history",refresh:"🔄 Refresh",
-  select_ticket:"Select a ticket",loading:"⏳ Loading...",no_ticket:"No tickets.",
-  guide:"📋 <strong>How to find your Discord ID?</strong><br>1. In Discord → <strong>Settings → Advanced → Enable Developer Mode</strong><br>2. Right-click your avatar → <strong>Copy User ID</strong><br>The ID looks like: <strong>123456789012345678</strong>",
-  lbl_tag:"Discord tag (username)",ph_tag:"e.g. NoxStudio",lbl_id:"Discord ID",ph_id:"e.g. 123456789012345678",
-  hint_id:"⚠️ Required to receive a real Discord notification",
-  lbl_cat:"Category",cat1:"General support",cat2:"Bug / Issue",cat3:"Partnership request",cat4:"Sanction / Appeal",cat5:"Other",
-  lbl_subject:"Subject",ph_subject:"Summarize your problem",lbl_prio:"Priority",prio_low:"Low",prio_med:"Medium",prio_high:"High",
-  lbl_msg:"Description",ph_msg:"Explain in detail...",send:"📨 Send ticket",form_error:"Please fill in all fields.",
-  follow_hint:"Enter your ticket ID to see its status and the team's reply.",ph_search:"e.g. TKT-123456",
-  search_btn:"Search",not_found:"❌ Ticket not found.",
-  lbl_staff:"Your username (staff)",ph_staff:"e.g. NoxStudio",lbl_pwd:"Admin password",ph_pwd:"Password...",
-  login:"🔓 Log in",pwd_error:"Wrong password or missing username.",
-  admin_on:"Admin mode enabled —",staff_badge:"STAFF",logout:"Log out",
-  atab_tickets:"🎫 Tickets",atab_logs:"📋 Logs",
-  lbl_assignee:"👤 Assigned to",ph_assignee:"Username of the staff member handling it",lbl_status:"🔄 Status",
-  opt_open:"🔵 Open",opt_progress:"🟡 In progress",opt_closed:"🟢 Closed",
-  lbl_reply:"✏️ Reply",ph_reply:"Write your reply here...",save:"💾 Save + Notify",del:"🗑 Delete",
-  confirm_delete_btn:"⚠️ Confirm deletion",
-  status_open:"Open",status_in_progress:"In progress",status_closed:"Closed",
-  waiting:"Waiting for the team's reply...",reply_current:"💬 Current reply",reply_team:"💬 Team reply",
-  no_log:"No logs yet.",log_error:"Loading error.",
-  log_reply:"Reply added",log_update:"Status changed",log_assign:"Ticket assigned",log_delete:"Ticket deleted",log_add:"Ticket created",
-  created:"✅ Ticket created! Your ID: <strong>{id}</strong> — write it down to track your request in the 🔍 tab",
-  btn_lang:"🇫🇷 Français"
-}};
-function tr(k){ return (TR[lang]&&TR[lang][k]) || TR.fr[k] || k; }
+const I={
+fr:{subtitle:"Envoie ta demande — l'équipe te répond sur le site (et sur Discord si tu es sur le serveur)",
+tab_new:"+ Nouveau ticket",tab_track:"🔍 Suivre mon ticket",tab_admin:"🔒 Staff",
+f_inserver:"Es-tu sur le serveur Discord ?",yes:"Oui, je suis sur le serveur",no:"Non, je n'y suis pas",
+hint_yes:"Tu recevras une notification Discord à chaque réponse ou changement de statut.",
+hint_no:"Aucune notification Discord ne sera envoyée : reviens suivre ton ticket sur ce site avec ton ID.",
+f_tag:"Pseudo Discord / nom de contact",ph_tag:"ex: LoupYTB_",
+guide:"📋 <strong>Comment trouver ton ID Discord ?</strong><br>1. Discord → <strong>Paramètres → Avancé → Mode développeur</strong><br>2. Clic droit sur ton avatar → <strong>Copier l'identifiant</strong>",
+f_id:"ID Discord",ph_id:"ex: 123456789012345678",f_cat:"Catégorie",f_subject:"Sujet",ph_subject:"Résume ton problème",
+f_prio:"Priorité",f_msg:"Description",ph_msg:"Explique en détail...",send:"📨 Envoyer le ticket",
+cats:["Support général","Bug / Problème","Demande de partenariat","Sanction / Appel","Autre"],prios:["Faible","Moyenne","Haute"],
+track_hint:"Entre ton ID de ticket pour voir son statut et la réponse de l'équipe.",ph_search:"Ex: TKT-AB12CD34",search:"Rechercher",
+mine:"Mes tickets :",
+a_name:"Pseudo staff",a_pwd:"Mot de passe",login:"🔓 Connexion",logout:"Déconnexion",a_mode:"Connecté —",
+all:"Tous",open:"Ouverts",in_progress:"En cours",closed:"Fermés",st_open:"🔵 Ouvert",st_in_progress:"🟡 En cours",st_closed:"🟢 Fermé",
+list:"Liste",manage:"Gestion",select:"Sélectionne un ticket",none:"Aucun ticket.",ph_adm_search:"Rechercher (ID, pseudo, sujet)…",
+assignee:"👤 Assigné à",status:"🔄 Statut",reply:"✏️ Réponse",ph_reply:"Écris ta réponse ici…",
+notify:"Notifier le membre sur Discord",notify_off:"Membre hors serveur : pas de notification Discord",
+save:"💾 Enregistrer",del:"🗑 Supprimer",confirm_del:"Supprimer définitivement ce ticket ?",
+waiting:"En attente de réponse de l'équipe…",team_reply:"💬 Réponse de l'équipe",cur_reply:"💬 Réponse actuelle",
+web_only:"🌐 Site uniquement",created:"✅ Ticket créé ! Ton ID : ",created2:" — garde-le pour suivre ta demande.",
+saved:"Enregistré",saved_n:"Enregistré + membre notifié",deleted:"Ticket supprimé",loading:"⏳ Chargement…",
+err_captcha:"Captcha invalide ou expiré, réessaie.",err_rate_limited:"Trop de tentatives, patiente quelques minutes.",
+err_locked:"Compte verrouillé 15 min après trop d'échecs.",err_auth:"Session expirée, reconnecte-toi.",
+err_login:"Pseudo ou mot de passe incorrect.",err_invalid:"Vérifie les champs du formulaire.",err_invalid_id:"ID Discord invalide (17 à 20 chiffres).",
+err_not_found:"❌ Ticket introuvable.",err_server:"Erreur serveur, réessaie.",err_network:"Connexion impossible.",
+err_fields:"Remplis tous les champs obligatoires.",err_config:"Site non configuré (URL du backend manquante)."},
+en:{subtitle:"Send your request — the team replies on this site (and on Discord if you're in the server)",
+tab_new:"+ New ticket",tab_track:"🔍 Track my ticket",tab_admin:"🔒 Staff",
+f_inserver:"Are you in the Discord server?",yes:"Yes, I'm in the server",no:"No, I'm not",
+hint_yes:"You'll get a Discord notification on every reply or status change.",
+hint_no:"No Discord notification will be sent: come back to this site with your ID to follow your ticket.",
+f_tag:"Discord username / contact name",ph_tag:"e.g. LoupYTB_",
+guide:"📋 <strong>How to find your Discord ID?</strong><br>1. Discord → <strong>Settings → Advanced → Developer Mode</strong><br>2. Right-click your avatar → <strong>Copy User ID</strong>",
+f_id:"Discord ID",ph_id:"e.g. 123456789012345678",f_cat:"Category",f_subject:"Subject",ph_subject:"Summarize your issue",
+f_prio:"Priority",f_msg:"Description",ph_msg:"Explain in detail...",send:"📨 Send ticket",
+cats:["General support","Bug / Issue","Partnership request","Sanction / Appeal","Other"],prios:["Low","Medium","High"],
+track_hint:"Enter your ticket ID to see its status and the team's reply.",ph_search:"e.g. TKT-AB12CD34",search:"Search",
+mine:"My tickets:",
+a_name:"Staff username",a_pwd:"Password",login:"🔓 Login",logout:"Logout",a_mode:"Logged in —",
+all:"All",open:"Open",in_progress:"In progress",closed:"Closed",st_open:"🔵 Open",st_in_progress:"🟡 In progress",st_closed:"🟢 Closed",
+list:"List",manage:"Manage",select:"Select a ticket",none:"No tickets.",ph_adm_search:"Search (ID, user, subject)…",
+assignee:"👤 Assigned to",status:"🔄 Status",reply:"✏️ Reply",ph_reply:"Write your reply here…",
+notify:"Notify the member on Discord",notify_off:"Member not in server: no Discord notification",
+save:"💾 Save",del:"🗑 Delete",confirm_del:"Permanently delete this ticket?",
+waiting:"Waiting for the team's reply…",team_reply:"💬 Team reply",cur_reply:"💬 Current reply",
+web_only:"🌐 Website only",created:"✅ Ticket created! Your ID: ",created2:" — keep it to follow your request.",
+saved:"Saved",saved_n:"Saved + member notified",deleted:"Ticket deleted",loading:"⏳ Loading…",
+err_captcha:"Invalid or expired captcha, try again.",err_rate_limited:"Too many attempts, wait a few minutes.",
+err_locked:"Account locked for 15 min after too many failures.",err_auth:"Session expired, log in again.",
+err_login:"Wrong username or password.",err_invalid:"Check the form fields.",err_invalid_id:"Invalid Discord ID (17–20 digits).",
+err_not_found:"❌ Ticket not found.",err_server:"Server error, try again.",err_network:"Cannot connect.",
+err_fields:"Please fill in all required fields.",err_config:"Site not configured (missing backend URL)."}
+};
+const t=k=>(I[lang][k]!==undefined?I[lang][k]:k);
+const catLabel=c=>{const i=CATS.indexOf(c);return i<0?esc(c):esc(I[lang].cats[i])};
+const prioLabel=p=>{const i=PRIOS.indexOf(p);return i<0?esc(p):esc(I[lang].prios[i])};
+const prioClass=p=>({Haute:"prio-high",Moyenne:"prio-med",Faible:"prio-low"}[p]||"prio-low");
 
+function toast(msg,isErr){const el=$("toast");el.textContent=msg;el.className="toast show"+(isErr?" err":"");clearTimeout(toast.t);toast.t=setTimeout(()=>el.className="toast",6000);}
+function errMsg(code){return t("err_"+code)!=="err_"+code?t("err_"+code):t("err_server");}
+function fmtDate(d){if(!d)return"";const dt=new Date(d);return isNaN(dt)?esc(d):dt.toLocaleString(lang==="fr"?"fr-FR":"en-GB",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});}
+
+async function api(action,data){
+  if(CFG.API.startsWith("COLLE"))return{ok:false,error:"config"};
+  try{
+    const r=await fetch(CFG.API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,token},data||{}))});
+    return await r.json();
+  }catch(e){return{ok:false,error:"network"};}
+}
+
+/* ================= i18n ================= */
 function applyLang(){
   document.documentElement.lang=lang;
-  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.innerHTML=tr(el.getAttribute("data-i18n")); });
-  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{ el.placeholder=tr(el.getAttribute("data-i18n-ph")); });
-  document.getElementById("lang-toggle").textContent=tr("btn_lang");
-  renderList();
-  if(isAdmin) renderAdminList();
-  if(selectedId&&tickets.find(x=>x.id===selectedId)) selectTicket(selectedId);
-  else document.getElementById("ticket-detail").innerHTML='<div class="empty">'+tr("select_ticket")+'</div>';
-  if(isAdmin&&adminSelectedId&&tickets.find(x=>x.id===adminSelectedId)) selectAdminTicket(adminSelectedId);
-  else if(isAdmin) document.getElementById("admin-ticket-detail").innerHTML='<div class="empty">'+tr("select_ticket")+'</div>';
-  const sr=document.getElementById("search-result");
-  if(sr.innerHTML&&document.getElementById("search-id").value.trim()) searchTicket();
+  $("lang-toggle").textContent=lang==="fr"?"🇬🇧 English":"🇫🇷 Français";
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
+  document.querySelectorAll("[data-i18n-html]").forEach(e=>e.innerHTML=t(e.dataset.i18nHtml));
+  document.querySelectorAll("[data-i18n-ph]").forEach(e=>e.placeholder=t(e.dataset.i18nPh));
+  const c=$("t-cat").value,p=$("t-prio").value;
+  $("t-cat").innerHTML=CATS.map((v,i)=>'<option value="'+esc(v)+'">'+esc(I[lang].cats[i])+'</option>').join("");
+  $("t-prio").innerHTML=PRIOS.map((v,i)=>'<option value="'+esc(v)+'"'+(v==="Moyenne"?" selected":"")+'>'+esc(I[lang].prios[i])+'</option>').join("");
+  if(c)$("t-cat").value=c;if(p)$("t-prio").value=p;
+  renderFilters();updateServerHint();renderMine();
+  if(token){renderAdminList();renderAdminDetail();}
 }
-function toggleLang(){
-  lang=lang==="fr"?"en":"fr";
-  try{ localStorage.setItem("lang",lang); }catch(e){}
-  applyLang();
+$("lang-toggle").onclick=()=>{lang=lang==="fr"?"en":"fr";applyLang();};
+
+/* ================= TABS ================= */
+function switchTab(k){
+  ["new","track","admin"].forEach(x=>$("tab-"+x).style.display=x===k?"block":"none");
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===k));
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+/* ================= NOUVEAU TICKET ================= */
+const inServer=()=>document.querySelector('input[name="inserver"]:checked').value;
+function updateServerHint(){
+  const y=inServer()==="yes";
+  $("id-block").style.display=y?"block":"none";
+  $("inserver-hint").textContent=y?t("hint_yes"):t("hint_no");
+}
+document.querySelectorAll('input[name="inserver"]').forEach(r=>r.onchange=updateServerHint);
+
+function myIds(){try{return JSON.parse(localStorage.getItem("myTickets")||"[]");}catch(e){return[];}}
+function saveId(id){try{const a=myIds().filter(x=>x!==id);a.unshift(id);localStorage.setItem("myTickets",JSON.stringify(a.slice(0,10)));}catch(e){}}
+function removeId(id){try{localStorage.setItem("myTickets",JSON.stringify(myIds().filter(x=>x!==id)));}catch(e){}}
+function renderMine(){
+  const a=myIds(),el=$("my-tickets");
+  el.innerHTML=a.length?'<span style="font-size:12px;color:#8b949e">'+esc(t("mine"))+'</span>'+a.map(id=>'<span class="chip" data-id="'+esc(id)+'">'+esc(id)+'</span>').join(""):"";
+  el.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{$("search-id").value=c.dataset.id;searchTicket();});
 }
 
-// ====== OUTILS ======
-function esc(s){
-  return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function cut(s,n){ s=String(s==null?"":s); return s.length>n?s.slice(0,n-1)+"…":s; }
-function formatDate(d){
-  if(!d) return "";
-  const dt=new Date(d);
-  if(isNaN(dt)) return String(d);
-  return dt.toLocaleString(lang==="fr"?"fr-FR":"en-GB",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
-}
-function nowStr(){
-  return new Date().toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
-}
-// Appel au Google Apps Script (écritures)
-// Appel au script Google en "JSONP" (balise <script>) : évite les blocages CORS / connexion Google
-function jsonp(params){
-  return new Promise(function(resolve,reject){
-    const cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6);
-    const qs=Object.keys(params).map(k=>k+"="+encodeURIComponent(params[k]==null?"":params[k])).join("&");
-    const s=document.createElement("script");
-    const timer=setTimeout(function(){cleanup();reject(new Error("timeout"));},25000);
-    function cleanup(){ clearTimeout(timer); try{delete window[cb];}catch(e){window[cb]=undefined;} if(s.parentNode) s.parentNode.removeChild(s); }
-    window[cb]=function(data){ cleanup(); resolve(data); };
-    s.onerror=function(){ cleanup(); reject(new Error("script error")); };
-    s.src=GS+"?"+qs+"&callback="+cb;
-    document.head.appendChild(s);
-  });
-}
-// Écritures : on attend la réponse du script, et on signale l'échec dans la console
-async function gs(params){
-  try{
-    const r=await jsonp(params);
-    if(r&&r.ok===false) console.error("GS refus",params.action,r);
-    return r;
-  }catch(e){ console.error("GS error",params.action,e); return null; }
-}
-function statusLabel(s){ return tr("status_"+s); }
-function statusIcon(s){return{open:"🔵",in_progress:"🟡",closed:"🟢"}[s]||""}
-function prioClass(p){return{Haute:"prio-high",Moyenne:"prio-med",Faible:"prio-low"}[p]||"prio-low"}
-function prioLabel(p){return{Haute:tr("prio_high"),Moyenne:tr("prio_med"),Faible:tr("prio_low")}[p]||p}
+$("btn-create").onclick=async()=>{
+  const err=$("form-error");err.textContent="";
+  const yes=inServer()==="yes";
+  const d={inServer:inServer(),discord:$("t-discord").value.trim(),discordid:yes?$("t-discordid").value.trim():"",
+    cat:$("t-cat").value,prio:$("t-prio").value,subject:$("t-subject").value.trim(),msg:$("t-msg").value.trim(),
+    website:$("t-website").value};
+  if(!d.discord||!d.subject||!d.msg||(yes&&!d.discordid)){err.textContent=t("err_fields");return;}
+  if(yes&&!/^\d{17,20}$/.test(d.discordid)){err.textContent=t("err_invalid_id");return;}
+  $("btn-create").disabled=true;
+  const r=await api("create",d);
+  $("btn-create").disabled=false;
+  if(!r.ok){err.textContent=errMsg(r.error);return;}
+  saveId(r.id);renderMine();
+  ["t-discord","t-discordid","t-subject","t-msg"].forEach(i=>$(i).value="");
+  $("search-id").value=r.id;switchTab("track");searchTicket();
+  toast(t("created")+r.id+t("created2"));
+};
 
-// ====== LOGS ======
-async function addLog(action,ticketId,detail,staff){
-  return gs({action:"addLog",staff:staff||adminPseudo,logAction:action,ticketId:ticketId,detail:detail||"",date:nowStr()});
+/* ================= SUIVI ================= */
+function ticketView(x,admin){
+  return '<div class="detail"><div class="ticket-id" style="margin-bottom:6px">'+esc(x.id)+' · '+fmtDate(x.date)+'</div>'
+  +'<div class="detail-title">'+esc(x.subject)+'</div>'
+  +'<div class="ticket-meta" style="margin:8px 0"><span class="pill '+esc(x.status)+'">'+esc(t("st_"+x.status))+'</span>'
+  +'<span class="pill '+prioClass(x.prio)+'">'+prioLabel(x.prio)+'</span><span>'+catLabel(x.cat)+'</span>'
+  +(x.assignee?'<span class="assigned">👤 '+esc(x.assignee)+'</span>':'')
+  +(x.inServer==="no"?'<span class="web-only">'+esc(t("web_only"))+'</span>':'')+'</div>'
+  +(admin?'<div style="font-size:12px;color:#5865f2">@'+esc(x.discord)+(x.discordid?' · <span style="font-family:monospace;color:#8b949e">'+esc(x.discordid)+'</span>':'')+'</div>':'')
+  +'<div class="detail-body">'+esc(x.msg)+'</div>'
+  +(x.reply?'<div class="reply-box"><div class="reply-label">'+esc(t(admin?"cur_reply":"team_reply"))+'</div><div class="reply-text">'+esc(x.reply)+'</div></div>'
+    :(admin?'':'<div style="font-size:12px;color:#8b949e;margin-top:10px;font-style:italic">'+esc(t("waiting"))+'</div>'))
+  +'</div>';
 }
-
-async function loadLogs(){
-  const el=document.getElementById("logs-list");
-  el.innerHTML='<div class="loading">'+tr("loading")+'</div>';
-  try{
-    const data=await jsonp({action:"getLogs"});
-    if(!Array.isArray(data)||!data.length){ el.innerHTML='<div class="empty">'+tr("no_log")+'</div>'; return; }
-    const icons={reply:"💬",update:"🔄",assign:"👤",delete:"🗑️",add:"🎫"};
-    el.innerHTML=data.slice().reverse().map(function(row){
-      const date=row[0],staff=row[1],action=row[2],ticketId=row[3],detail=row[4]||"";
-      return '<div class="log-entry">'
-        +'<span class="log-icon">'+(icons[action]||"📋")+'</span>'
-        +'<div class="log-content">'
-        +'<div class="log-action">'+esc(TR[lang]["log_"+action]||action)+' &mdash; <span style="font-family:monospace;color:#58a6ff">'+esc(ticketId)+'</span></div>'
-        +'<div class="log-meta">👤 '+esc(staff)+' · 📅 '+esc(date)+'</div>'
-        +(detail?'<div class="log-detail">'+esc(detail)+'</div>':'')
-        +'</div></div>';
-    }).join("");
-  }catch(e){
-    console.error(e);
-    el.innerHTML='<div class="empty">'+tr("log_error")+'</div>';
-  }
+async function searchTicket(){
+  const id=$("search-id").value.trim().toUpperCase(),el=$("search-result");
+  if(!id)return;
+  el.innerHTML='<div class="empty">'+esc(t("loading"))+'</div>';
+  const r=await api("track",{id});
+  if(!r.ok&&r.error==="not_found"){removeId(id);renderMine();}
+  el.innerHTML=r.ok?ticketView(r.ticket,false):'<div style="color:#f85149;font-size:14px;margin-top:10px">'+esc(errMsg(r.error))+'</div>';
 }
+$("btn-search").onclick=searchTicket;
+$("search-id").addEventListener("keydown",e=>{if(e.key==="Enter")searchTicket();});
 
-function switchAdminTab(tab){
-  document.getElementById("admin-tickets-section").style.display=tab==="tickets"?"block":"none";
-  document.getElementById("admin-logs-section").style.display=tab==="logs"?"block":"none";
-  document.getElementById("atab-tickets").style.cssText=tab==="tickets"?"background:#238636;border-color:#2ea043;color:#fff":"";
-  document.getElementById("atab-logs").style.cssText=tab==="logs"?"background:#238636;border-color:#2ea043;color:#fff":"";
-  if(tab==="logs") loadLogs();
+/* ================= ADMIN ================= */
+function renderFilters(){
+  $("admin-filters").innerHTML=["all","open","in_progress","closed"].map(f=>'<button class="filter-btn'+(f===adminFilter?" active":"")+'" data-f="'+f+'">'+esc(t(f))+'</button>').join("");
+  $("admin-filters").querySelectorAll(".filter-btn").forEach(b=>b.onclick=()=>{adminFilter=b.dataset.f;renderFilters();renderAdminList();});
 }
-
-// ====== TICKETS ======
-async function loadTickets(){
-  try{
-    const data=await jsonp({action:"get"});
-    if(!Array.isArray(data)) throw new Error("Réponse inattendue");
-    tickets=data.filter(row=>row[0]).map(row=>({
-      id:String(row[0]),date:formatDate(row[1]),name:row[2]||"",cat:row[3],
-      subject:row[4],prio:row[5],msg:row[6],status:row[7]||"open",
-      reply:row[8]||"",discord:row[9]||"",discordid:String(row[10]||""),
-      assignee:row[11]||""
-    })).reverse();
-    renderList();
-    if(isAdmin) renderAdminList();
-  }catch(e){
-    console.error(e);
-    document.getElementById("ticket-list").innerHTML='<div class="empty">'+tr("no_ticket")+'</div>';
-  }
-}
-
-function switchTab(t){
-  ["tickets","new","suivre","admin"].forEach(k=>document.getElementById("tab-"+k).style.display=k===t?"block":"none");
-  document.querySelectorAll(".tab").forEach((el,i)=>el.classList.toggle("active",["tickets","new","suivre","admin"][i]===t));
-  if(t==="tickets") loadTickets();
-}
-
-function setFilter(f,el){filter=f;document.querySelectorAll("#tab-tickets .filter-btn").forEach(b=>b.classList.remove("active"));el.classList.add("active");renderList();}
-function setAdminFilter(f,el){adminFilter=f;document.querySelectorAll("#admin-tickets-section .filter-btn").forEach(b=>b.classList.remove("active"));el.classList.add("active");renderAdminList();}
-
-function ticketCard(t,sel,fn){
-  return '<div class="ticket'+(sel===t.id?" selected":"")+'" data-id="'+esc(t.id)+'" onclick="'+fn+'(this.dataset.id)">'
-    +'<div class="ticket-header"><span class="ticket-id">'+esc(t.id)+'</span><span class="pill '+esc(t.status)+'">'+esc(statusLabel(t.status))+'</span></div>'
-    +'<div class="ticket-title">'+esc(t.subject)+'</div>'
-    +'<div class="ticket-meta" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">@'+esc(t.discord)+' · '+esc(t.cat)+' · <span class="pill '+prioClass(t.prio)+'">'+esc(prioLabel(t.prio))+'</span>'
-    +(t.assignee?'<span class="assigned">👤 '+esc(t.assignee)+'</span>':'')
-    +'</div></div>';
-}
-
-function ticketDetailHTML(t){
-  return '<div class="detail">'
-    +'<div class="ticket-id" style="margin-bottom:6px">'+esc(t.id)+' · '+esc(t.date)+'</div>'
-    +'<div class="detail-title">'+esc(t.subject)+'</div>'
-    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center">'
-    +'<span class="pill '+esc(t.status)+'">'+esc(statusLabel(t.status))+'</span>'
-    +'<span class="pill '+prioClass(t.prio)+'">'+esc(prioLabel(t.prio))+'</span>'
-    +'<span style="font-size:12px;color:#8b949e">'+esc(t.cat)+'</span>'
-    +(t.assignee?'<span class="assigned">👤 '+esc(t.assignee)+'</span>':'')
-    +'</div>'
-    +'<div style="font-size:12px;color:#5865f2;margin-bottom:8px">@'+esc(t.discord)+'</div>'
-    +'<div class="detail-body">'+esc(t.msg)+'</div>'
-    +(t.reply
-      ?'<div class="reply-box"><div class="reply-label">'+tr("reply_team")+'</div><div class="reply-text">'+esc(t.reply)+'</div></div>'
-      :'<div style="font-size:12px;color:#8b949e;margin-top:10px;font-style:italic">'+tr("waiting")+'</div>')
-    +'</div>';
-}
-
-function renderList(){
-  const list=tickets.filter(t=>filter==="all"||t.status===filter);
-  document.getElementById("open-count").textContent=tickets.filter(t=>t.status==="open").length;
-  const el=document.getElementById("ticket-list");
-  if(!list.length){el.innerHTML='<div class="empty">'+tr("no_ticket")+'</div>';return;}
-  el.innerHTML=list.map(t=>ticketCard(t,selectedId,"selectTicket")).join("");
-}
-
 function renderAdminList(){
-  const list=tickets.filter(t=>adminFilter==="all"||t.status===adminFilter);
-  const el=document.getElementById("admin-ticket-list");
-  if(!list.length){el.innerHTML='<div class="empty">'+tr("no_ticket")+'</div>';return;}
-  el.innerHTML=list.map(t=>ticketCard(t,adminSelectedId,"selectAdminTicket")).join("");
+  const q=adminQuery.toLowerCase();
+  const list=tickets.filter(x=>(adminFilter==="all"||x.status===adminFilter)&&(!q||(x.id+" "+x.discord+" "+x.subject).toLowerCase().includes(q)));
+  const n=tickets.filter(x=>x.status==="open").length;
+  $("open-count").textContent=n;$("open-count").style.display=token&&n?"inline-flex":"none";
+  const el=$("admin-ticket-list");
+  if(!list.length){el.innerHTML='<div class="empty">'+esc(t("none"))+'</div>';return;}
+  el.innerHTML=list.map(x=>'<div class="ticket'+(x.id===selectedId?" selected":"")+'" data-id="'+esc(x.id)+'">'
+    +'<div class="ticket-header"><span class="ticket-id">'+esc(x.id)+'</span><span class="pill '+esc(x.status)+'">'+esc(t("st_"+x.status))+'</span></div>'
+    +'<div class="ticket-title">'+esc(x.subject)+'</div>'
+    +'<div class="ticket-meta">@'+esc(x.discord)+' · '+catLabel(x.cat)+' <span class="pill '+prioClass(x.prio)+'">'+prioLabel(x.prio)+'</span>'
+    +(x.assignee?'<span class="assigned">👤 '+esc(x.assignee)+'</span>':'')
+    +(x.inServer==="no"?'<span class="web-only">🌐</span>':'')+'</div></div>').join("");
+  el.querySelectorAll(".ticket").forEach(c=>c.onclick=()=>{selectedId=c.dataset.id;renderAdminList();renderAdminDetail();});
 }
-
-function selectTicket(id){
-  const t=tickets.find(x=>x.id===id); if(!t) return;
-  selectedId=id;renderList();
-  document.getElementById("ticket-detail").innerHTML=ticketDetailHTML(t);
+function renderAdminDetail(){
+  const el=$("admin-ticket-detail"),x=tickets.find(v=>v.id===selectedId);
+  if(!x){el.innerHTML='<div class="empty">'+esc(t("select"))+'</div>';return;}
+  const web=x.inServer==="no";
+  el.innerHTML=ticketView(x,true)
+  +'<div class="reply-input-box">'
+  +'<label>'+esc(t("assignee"))+'</label><input id="a-assignee" maxlength="40" value="'+esc(x.assignee||adminName)+'">'
+  +'<label>'+esc(t("status"))+'</label><select id="a-status">'+STATUSES.map(s=>'<option value="'+s+'"'+(s===x.status?" selected":"")+'>'+esc(t("st_"+s))+'</option>').join("")+'</select>'
+  +'<label>'+esc(t("reply"))+'</label><textarea id="a-reply" maxlength="1500" placeholder="'+esc(t("ph_reply"))+'">'+esc(x.reply)+'</textarea>'
+  +'<label class="check'+(web?" off":"")+'"><input type="checkbox" id="a-notify"'+(web?" disabled":" checked")+'> '+esc(t(web?"notify_off":"notify"))+'</label>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" id="a-save" type="button">'+esc(t("save"))+'</button>'
+  +'<button class="btn sm danger" id="a-del" type="button">'+esc(t("del"))+'</button></div></div>';
+  $("a-save").onclick=saveTicket;$("a-del").onclick=deleteTicket;
 }
-
-function selectAdminTicket(id){
-  const t=tickets.find(x=>x.id===id); if(!t) return;
-  adminSelectedId=id;
-  renderAdminList();
-  document.getElementById("admin-ticket-detail").innerHTML='<div class="detail">'
-    +'<div class="ticket-id" style="margin-bottom:6px">'+esc(t.id)+' · '+esc(t.date)+'</div>'
-    +'<div class="detail-title">'+esc(t.subject)+'</div>'
-    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center">'
-    +'<span class="pill '+esc(t.status)+'">'+esc(statusLabel(t.status))+'</span>'
-    +'<span class="pill '+prioClass(t.prio)+'">'+esc(prioLabel(t.prio))+'</span>'
-    +'<span style="font-size:12px;color:#8b949e">'+esc(t.cat)+'</span>'
-    +(t.assignee?'<span class="assigned">👤 '+esc(t.assignee)+'</span>':'')
-    +'</div>'
-    +'<div style="font-size:12px;color:#5865f2;margin-bottom:4px">@'+esc(t.discord)+'</div>'
-    +(t.discordid?'<div style="font-size:11px;color:#8b949e;margin-bottom:8px;font-family:monospace">ID: '+esc(t.discordid)+'</div>':'')
-    +'<div class="detail-body">'+esc(t.msg)+'</div>'
-    +(t.reply?'<div class="reply-box"><div class="reply-label">'+tr("reply_current")+'</div><div class="reply-text">'+esc(t.reply)+'</div></div>':'')
-    +'<div class="reply-input-box">'
-    +'<label>'+tr("lbl_assignee")+'</label>'
-    +'<input id="admin-assignee" type="text" value="'+esc(t.assignee||adminPseudo)+'" placeholder="'+esc(tr("ph_assignee"))+'" style="margin-bottom:8px">'
-    +'<label>'+tr("lbl_status")+'</label>'
-    +'<select id="admin-status-sel" style="margin-bottom:8px">'
-    +'<option value="open"'+(t.status==="open"?" selected":"")+'>'+tr("opt_open")+'</option>'
-    +'<option value="in_progress"'+(t.status==="in_progress"?" selected":"")+'>'+tr("opt_progress")+'</option>'
-    +'<option value="closed"'+(t.status==="closed"?" selected":"")+'>'+tr("opt_closed")+'</option>'
-    +'</select>'
-    +'<label>'+tr("lbl_reply")+'</label>'
-    +'<textarea id="admin-reply-txt" placeholder="'+esc(tr("ph_reply"))+'">'+esc(t.reply)+'</textarea>'
-    +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px">'
-    +'<button class="btn sm primary" data-id="'+esc(t.id)+'" onclick="saveReply(this.dataset.id)">'+tr("save")+'</button>'
-    +'<button class="btn sm danger" data-id="'+esc(t.id)+'" onclick="deleteTicket(this.dataset.id,this)">'+tr("del")+'</button>'
-    +'</div></div></div>';
+async function loadAdmin(){
+  const r=await api("list");
+  if(!r.ok){if(r.error==="auth")logout(true);return;}
+  tickets=r.tickets;renderAdminList();
+  if(selectedId&&!$("a-reply"))renderAdminDetail();
 }
-
-async function saveReply(id){
-  const t=tickets.find(x=>x.id===id); if(!t) return;
-  const newReply=document.getElementById("admin-reply-txt").value;
-  const newStatus=document.getElementById("admin-status-sel").value;
-  const newAssignee=document.getElementById("admin-assignee").value.trim();
-
-  // On garde les anciennes valeurs AVANT de les écraser (corrige le bug du log d'assignation)
-  const oldReply=t.reply, oldStatus=t.status, oldAssignee=t.assignee;
-  t.reply=newReply; t.status=newStatus; t.assignee=newAssignee;
-
-  // Mise à jour de l'affichage tout de suite
-  renderAdminList(); renderList(); selectAdminTicket(id);
-
-  // Notifications Discord (seulement si quelque chose a changé)
-  if(newReply && newReply!==oldReply) notifyReply(t,newReply);
-  if(newStatus!==oldStatus) notifyStatus(t,oldStatus,newStatus);
-
-  // Écritures dans Google Sheets (l'une après l'autre pour éviter les conflits)
-  await gs({action:"reply",id:id,reply:newReply});
-  await gs({action:"update",id:id,status:newStatus});
-  await gs({action:"assign",id:id,assignee:newAssignee});
-
-  // Logs
-  if(newReply!==oldReply) await addLog("reply",id,"Réponse: "+newReply.slice(0,60)+(newReply.length>60?"...":""));
-  if(newStatus!==oldStatus) await addLog("update",id,TR.fr["status_"+oldStatus]+" → "+TR.fr["status_"+newStatus]);
-  if(newAssignee!==oldAssignee) await addLog("assign",id,"Assigné à: "+(newAssignee||"—"));
+async function saveTicket(){
+  const nb=$("a-notify");
+  $("a-save").disabled=true;
+  const r=await api("update",{id:selectedId,status:$("a-status").value,reply:$("a-reply").value,assignee:$("a-assignee").value.trim(),notify:!!(nb&&nb.checked&&!nb.disabled)});
+  if(!r.ok){toast(errMsg(r.error),true);if(r.error==="auth")logout(true);else $("a-save").disabled=false;return;}
+  const i=tickets.findIndex(v=>v.id===selectedId);if(i>=0)Object.assign(tickets[i],r.ticket);
+  renderAdminList();renderAdminDetail();toast(t(r.notified?"saved_n":"saved"));
 }
-
-async function postWebhook(url,payload){
-  try{
-    await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  }catch(e){ console.error("Webhook error",e); }
+async function deleteTicket(){
+  if(!confirm(t("confirm_del")))return;
+  const r=await api("delete",{id:selectedId});
+  if(!r.ok){toast(errMsg(r.error),true);return;}
+  tickets=tickets.filter(v=>v.id!==selectedId);selectedId=null;renderAdminList();renderAdminDetail();toast(t("deleted"));
 }
+$("admin-search").oninput=e=>{adminQuery=e.target.value;renderAdminList();};
 
-async function notifyReply(t,reply){
-  const mention=t.discordid?"<@"+t.discordid+">":"@"+t.discord;
-  await postWebhook(WH_REPLY,{
-    content:mention+" — 💬 L'équipe a répondu à ton ticket !",
-    embeds:[{
-      title:"💬 Réponse à ton ticket — "+t.id,
-      color:3447003,
-      fields:[
-        {name:"Sujet",value:cut(t.subject,1000)||"—"},
-        {name:"Réponse de l'équipe",value:cut(reply,1000)},
-        {name:"Statut",value:statusIcon(t.status)+" "+TR.fr["status_"+t.status],inline:true},
-        {name:"Pris en charge par",value:"👤 "+(t.assignee||"Équipe NoxStudio"),inline:true}
-      ],
-      footer:{text:"Support NoxStudio — onglet 🔍 Suivre mon ticket avec l'ID "+t.id}
-    }]
-  });
+async function login(){
+  const err=$("pwd-error");err.textContent="";
+  const pseudo=$("admin-name").value.trim(),password=$("admin-pwd").value;
+  if(!pseudo||!password){err.textContent=t("err_login");return;}
+  $("btn-login").disabled=true;
+  const r=await api("login",{pseudo,password});
+  $("btn-login").disabled=false;
+  if(!r.ok){err.textContent=errMsg(r.error);return;}
+  token=r.token;adminName=r.pseudo;
+  try{sessionStorage.setItem("stf",JSON.stringify({token,adminName}));}catch(e){}
+  $("admin-pwd").value="";showPanel();
 }
-
-async function notifyStatus(t,oldStatus,newStatus){
-  const mention=t.discordid?"<@"+t.discordid+">":"@"+t.discord;
-  const colors={open:3447003,in_progress:16776960,closed:3066993};
-  await postWebhook(WH_REPLY,{
-    content:mention+" — 🔔 Le statut de ton ticket a changé !",
-    embeds:[{
-      title:"🔔 Mise à jour du ticket — "+t.id,
-      color:colors[newStatus]||3447003,
-      fields:[
-        {name:"Sujet",value:cut(t.subject,1000)||"—"},
-        {name:"Ancien statut",value:statusIcon(oldStatus)+" "+TR.fr["status_"+oldStatus],inline:true},
-        {name:"Nouveau statut",value:statusIcon(newStatus)+" "+TR.fr["status_"+newStatus],inline:true},
-        {name:"Pris en charge par",value:"👤 "+(t.assignee||"Équipe NoxStudio"),inline:true}
-      ],
-      footer:{text:"Support NoxStudio — onglet 🔍 Suivre mon ticket avec l'ID "+t.id}
-    }]
-  });
+function showPanel(){
+  $("admin-login").style.display="none";$("admin-panel").style.display="block";
+  $("admin-name-display").textContent=adminName;renderFilters();renderAdminDetail();loadAdmin();
 }
-
-let deleteArmed=null,deleteTimer=null;
-async function deleteTicket(id,btn){
-  // Pas de confirm() : il est bloqué quand la page est intégrée dans Google Sites. On confirme avec un 2e clic.
-  if(deleteArmed!==id){
-    deleteArmed=id;
-    if(btn) btn.textContent=tr("confirm_delete_btn");
-    clearTimeout(deleteTimer);
-    deleteTimer=setTimeout(function(){ deleteArmed=null; if(btn&&btn.isConnected) btn.textContent=tr("del"); },5000);
-    return;
-  }
-  deleteArmed=null; clearTimeout(deleteTimer);
-  const td=tickets.find(x=>x.id===id);
-  tickets=tickets.filter(x=>x.id!==id);
-  adminSelectedId=null;selectedId=null;
-  document.getElementById("admin-ticket-detail").innerHTML='<div class="empty">'+tr("select_ticket")+'</div>';
-  document.getElementById("ticket-detail").innerHTML='<div class="empty">'+tr("select_ticket")+'</div>';
-  renderAdminList();renderList();
-  await addLog("delete",id,td?"Sujet: "+td.subject.slice(0,50):"");
-  await gs({action:"delete",id:id});
+async function logout(silent){
+  if(token&&!silent)await api("logout");
+  token=null;adminName="";tickets=[];selectedId=null;
+  try{sessionStorage.removeItem("stf");}catch(e){}
+  $("admin-login").style.display="block";$("admin-panel").style.display="none";
+  $("open-count").style.display="none";
+  if(silent===true)$("pwd-error").textContent=t("err_auth");
 }
+$("btn-login").onclick=login;$("btn-logout").onclick=()=>logout();
+$("admin-pwd").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
+setInterval(()=>{if(token&&!document.hidden&&!(document.activeElement&&document.activeElement.id==="a-reply"))loadAdmin();},60000);
 
-function searchTicket(){
-  const sid=document.getElementById("search-id").value.trim().toUpperCase();
-  const t=tickets.find(x=>x.id.toUpperCase()===sid);
-  const el=document.getElementById("search-result");
-  if(!t){el.innerHTML='<div style="color:#f85149;font-size:14px;margin-top:10px">'+tr("not_found")+'</div>';return;}
-  el.innerHTML=ticketDetailHTML(t);
-}
-
-// ====== ADMIN ======
-function checkAdmin(){
-  const pwd=document.getElementById("admin-pwd").value;
-  const name=document.getElementById("admin-name").value.trim();
-  if(pwd===ADMIN_PASSWORD&&name){
-    isAdmin=true;adminPseudo=name;
-    document.getElementById("admin-login").style.display="none";
-    document.getElementById("admin-panel").style.display="block";
-    document.getElementById("pwd-error").style.display="none";
-    document.getElementById("admin-name-display").textContent=name;
-    loadTickets();
-  }else{document.getElementById("pwd-error").style.display="block";}
-}
-
-function logoutAdmin(){
-  isAdmin=false;adminPseudo="";adminSelectedId=null;
-  document.getElementById("admin-login").style.display="block";
-  document.getElementById("admin-panel").style.display="none";
-  document.getElementById("admin-pwd").value="";
-  document.getElementById("admin-name").value="";
-}
-
-// ====== CRÉATION D'UN TICKET ======
-async function createTicket(){
-  const discord=document.getElementById("t-discord").value.trim();
-  const discordid=document.getElementById("t-discordid").value.trim();
-  const subject=document.getElementById("t-subject").value.trim();
-  const msg=document.getElementById("t-msg").value.trim();
-  const cat=document.getElementById("t-cat").value;
-  const prio=document.getElementById("t-prio").value;
-  const err=document.getElementById("form-error");
-  if(!discord||!discordid||!subject||!msg){err.style.display="block";return;}
-  err.style.display="none";
-  const id="TKT-"+String(Date.now()).slice(-6);
-  const now=nowStr();
-  const t={id,name:"",discord,discordid,cat,subject,msg,prio,status:"open",date:now,reply:"",assignee:""};
-  tickets.unshift(t);renderList();
-
-  document.getElementById("t-discord").value="";
-  document.getElementById("t-discordid").value="";
-  document.getElementById("t-subject").value="";
-  document.getElementById("t-msg").value="";
-  switchTab("tickets");
-  const n=document.getElementById("notif-created");
-  n.innerHTML=tr("created").replace("{id}",esc(id));
-  n.classList.add("show");
-  setTimeout(()=>n.classList.remove("show"),10000);
-
-  // Envoi en arrière-plan : Sheets d'abord, puis log, puis Discord
-  sendToDiscord(t);
-  await saveToSheets(t);
-  await addLog("add",id,"Sujet: "+subject.slice(0,60)+" · Par: "+discord,discord);
-}
-
-async function saveToSheets(t){
-  return gs({action:"add",id:t.id,date:t.date,name:"",cat:t.cat,subject:t.subject,prio:t.prio,msg:t.msg,status:"open",discord:t.discord,discordid:t.discordid,assignee:""});
-}
-
-async function sendToDiscord(t){
-  const colors={Haute:15158332,Moyenne:16776960,Faible:3447003};
-  await postWebhook(WH,{
-    content:"<@&1496526102544515159> — 🎫 Nouveau ticket à traiter !",
-    embeds:[{
-      title:"🎫 Nouveau ticket — "+t.id,
-      color:colors[t.prio]||3447003,
-      fields:[
-        {name:"Sujet",value:cut(t.subject,1000)},
-        {name:"Discord",value:cut("@"+t.discord+" ("+t.discordid+")",1000),inline:true},
-        {name:"Catégorie",value:t.cat,inline:true},
-        {name:"Priorité",value:t.prio,inline:true},
-        {name:"Message",value:cut(t.msg,1000)}
-      ],
-      footer:{text:"Ticket Support NoxStudio · "+t.date}
-    }]
-  });
-}
-
-// ====== DÉMARRAGE ======
-document.getElementById("admin-pwd").addEventListener("keydown",e=>{if(e.key==="Enter")checkAdmin();});
-document.getElementById("search-id").addEventListener("keydown",e=>{if(e.key==="Enter")searchTicket();});
+/* ================= INIT ================= */
+try{const s=JSON.parse(sessionStorage.getItem("stf")||"null");if(s&&s.token){token=s.token;adminName=s.adminName;}}catch(e){}
 applyLang();
-loadTickets();
+if(token)showPanel();
 </script>
 </body>
 </html>
